@@ -37,16 +37,22 @@ pub fn find_exact(targets: &[(String, Target)], text: &str) -> Option<usize> {
     match matches.next() {
         None => Some(first),
         Some(_) => {
-            tracing::warn!(text, "more than one target matches this label, opening the picker");
+            tracing::warn!(
+                text,
+                "more than one target matches this label, opening the picker"
+            );
             None
         }
     }
 }
 
 /// which client to open against the selected target
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub enum Mode {
-    Ssh,
+    Ssh {
+        tunnel: Option<String>,
+        no_remote_shell: bool,
+    },
     Sftp,
 }
 
@@ -70,7 +76,7 @@ pub fn run_session(config: &Config, target: &Target, mode: Mode) -> color_eyre::
     );
     // ssh takes the port as -p, sftp takes it as -P
     let (program, port_flag) = match mode {
-        Mode::Ssh => ("ssh", "-p"),
+        Mode::Ssh { .. } => ("ssh", "-p"),
         Mode::Sftp => ("sftp", "-P"),
     };
 
@@ -81,8 +87,19 @@ pub fn run_session(config: &Config, target: &Target, mode: Mode) -> color_eyre::
         .arg(port_flag)
         .arg(config.wg_ssh_port.to_string());
     match mode {
-        Mode::Ssh => {
+        Mode::Ssh {
+            tunnel,
+            no_remote_shell,
+        } => {
             command.arg(&login);
+
+            if let Some(tunnel) = tunnel {
+                command.arg("-L").arg(&tunnel);
+            }
+
+            if no_remote_shell {
+                command.arg("-N");
+            }
         }
         // sftp reads `user:target@host` as `host:path`, so the login goes in as the user option
         Mode::Sftp => {

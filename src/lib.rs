@@ -45,7 +45,17 @@ pub async fn run() -> color_eyre::Result<()> {
         Command::Init => {
             return init_config(&theme);
         }
-        Command::Ssh { target } => (Mode::Ssh, target),
+        Command::Ssh {
+            target,
+            tunnel,
+            no_remote_shell,
+        } => (
+            Mode::Ssh {
+                tunnel,
+                no_remote_shell,
+            },
+            target,
+        ),
         Command::Sftp { target } => (Mode::Sftp, target),
         Command::List => {
             let config = load_config()?;
@@ -72,7 +82,10 @@ pub async fn run() -> color_eyre::Result<()> {
     }
 
     // a typed name connects directly when it matches exactly, otherwise the picker opens with it as the search
-    let typed = target_arg.as_deref().map(str::trim).filter(|name| !name.is_empty());
+    let typed = target_arg
+        .as_deref()
+        .map(str::trim)
+        .filter(|name| !name.is_empty());
     let exact = typed.and_then(|name| find_exact(&targets, name));
     let selected_index = match exact {
         Some(index) => index,
