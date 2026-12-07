@@ -48,6 +48,12 @@ pub enum Command {
         /// target name to connect to directly, otherwise the picker opens
         #[arg(add = ArgValueCandidates::new(target_candidates))]
         target: Option<String>,
+        /// Open a tunnel local_port:remote_host:remote_port
+        #[arg(short = 'L', group = "tunnel args")]
+        tunnel: Option<String>,
+        /// Don't open a remote shell, requires a tunnel
+        #[arg(short = 'N', requires = "tunnel args")]
+        no_remote_shell: bool,
     },
     /// select a target and open an sftp session to it
     Sftp {
