@@ -7,9 +7,9 @@ Basic cli to get and use the targets of warpgate.
 git clone this repo
 
 ```sh
-git clone https://github.com/connorvoiseyexe-squared/wg-target
+git clone https://github.com/connorvoiseyexesquared/wg-target
 cd wg-target
-cargo install --path $(pwd)
+cargo install --path .
 ```
 
 ## Completion
